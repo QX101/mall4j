@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yami.shop.dao.ScoreTypeMapper">
+
+    <select id="selectBySourceAndStatus" resultType="com.yami.shop.bean.model.ScoreType">
+        SELECT *
+        FROM tz_score_type
+        <where>
+            <if test="source != null">
+                AND source = #{source}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByCode" resultType="com.yami.shop.bean.model.ScoreType">
+        SELECT *
+        FROM tz_score_type
+        WHERE score_type_code = #{scoreTypeCode}
+    </select>
+
+    <select id="selectByThirdPartyCode" resultType="com.yami.shop.bean.model.ScoreType">
+        SELECT *
+        FROM tz_score_type
+        WHERE third_party_code = #{thirdPartyCode}
+    </select>
+
+</mapper>

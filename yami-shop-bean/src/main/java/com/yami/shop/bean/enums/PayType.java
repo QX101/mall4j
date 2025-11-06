@@ -15,6 +15,9 @@ package com.yami.shop.bean.enums;
  */
 public enum PayType {
 
+	/** 积分支付*/
+	SCOREPAY(0,"积分支付"),
+	
 	/** 微信支付*/
 	WECHATPAY(1,"微信支付"),
 	

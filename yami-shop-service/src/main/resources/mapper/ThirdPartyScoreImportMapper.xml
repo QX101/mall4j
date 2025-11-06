@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yami.shop.dao.ThirdPartyScoreImportMapper">
+
+    <select id="selectByThirdPartyInfo" resultType="com.yami.shop.bean.model.ThirdPartyScoreImport">
+        SELECT *
+        FROM tz_third_party_score_import
+        WHERE third_party_code = #{thirdPartyCode}
+        AND third_party_user_id = #{thirdPartyUserId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" resultType="com.yami.shop.bean.model.ThirdPartyScoreImport">
+        SELECT *
+        FROM tz_third_party_score_import
+        WHERE status = #{status}
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

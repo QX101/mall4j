@@ -96,6 +96,9 @@ public class PayServiceImpl implements PayService {
     }
 
 
+    @Autowired
+    private ScoreService scoreService;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<String> paySuccess(String payNo, String bizPayNo) {
@@ -112,11 +115,17 @@ public class PayServiceImpl implements PayService {
             throw new YamiShopBindException("结算信息已更改");
         }
 
-
         List<String> orderNumbers = orderSettlements.stream().map(OrderSettlement::getOrderNumber).collect(Collectors.toList());
 
         // 将订单改为已支付状态
-        orderMapper.updateByToPaySuccess(orderNumbers, PayType.WECHATPAY.value());
+        orderMapper.updateByToPaySuccess(orderNumbers, settlement.getPayType());
+
+        // 处理积分支付
+        if (PayType.SCOREPAY.value().equals(settlement.getPayType())) {
+            // 扣除用户积分
+            BigDecimal useScore = settlement.getPayAmount(); // 假设支付金额等于使用的积分
+            scoreService.reduceScore(settlement.getUserId(), null, useScore, "积分支付", payNo, "订单支付使用积分");
+        }
 
         List<Order> orders = orderNumbers.stream().map(orderNumber -> orderMapper.getOrderByOrderNumber(orderNumber)).collect(Collectors.toList());
         eventPublisher.publishEvent(new PaySuccessOrderEvent(orders));
