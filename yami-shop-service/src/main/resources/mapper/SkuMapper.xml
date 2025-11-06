@@ -43,7 +43,7 @@
 	</select>
 
 	<update id="updateStocks" parameterType="com.yami.shop.bean.model.Sku">
-		update tz_sku set stocks = stocks - #{sku.stocks}, version = version + 1,update_time = NOW() where sku_id = #{sku.skuId} and #{sku.stocks} &lt;= stocks
+		update tz_sku set stocks = stocks - #{sku.stocks}, actual_stocks = actual_stocks - #{sku.stocks}, update_time = NOW() where sku_id = #{sku.skuId} and #{sku.stocks} &lt;= stocks
 	</update>
 
 	<update id="deleteByProdId">
@@ -52,7 +52,7 @@
 
 	<update id="returnStock">
        <foreach collection="skuCollect" item="changeStocks" index="skuId" separator=";">
-       update tz_sku set stocks = stocks + #{changeStocks} where sku_id = #{skuId}
+       update tz_sku set stocks = stocks + #{changeStocks}, actual_stocks = actual_stocks + #{changeStocks} where sku_id = #{skuId}
        </foreach>
     </update>
 </mapper>

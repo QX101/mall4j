@@ -14,6 +14,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.util.CollectionUtils;
+import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.core.script.ReturnType;
 
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
@@ -168,5 +170,43 @@ public class RedisUtil {
             throw new RuntimeException("递减因子必须大于0");
         }
         return STRING_REDIS_TEMPLATE.opsForValue().increment(key, -delta);
+    }
+
+    //============================lock=============================
+    /**
+     * 分布式锁
+     *
+     * @param key        锁的key
+     * @param value      唯一标识(可以用UUID)
+     * @param expireTime 过期时间(秒)
+     * @return 是否获取到锁
+     */
+    public static boolean lock(String key, String value, long expireTime) {
+        try {
+            return STRING_REDIS_TEMPLATE.opsForValue().setIfAbsent(key, value, expireTime, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            log.error("获取Redis锁失败", e);
+            return false;
+        }
+    }
+
+    /**
+     * 释放分布式锁
+     *
+     * @param key   锁的key
+     * @param value 唯一标识(必须与加锁时的value一致)
+     * @return 是否释放成功
+     */
+    public static boolean unlock(String key, String value) {
+        try {
+            String script = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
+            Object result = STRING_REDIS_TEMPLATE.execute(
+                    (RedisCallback<Long>) connection -> connection.eval(script.getBytes(), ReturnType.LONG, 1, key.getBytes(), value.getBytes())
+            );
+            return result != null && Long.parseLong(result.toString()) == 1;
+        } catch (Exception e) {
+            log.error("释放Redis锁失败", e);
+            return false;
+        }
     }
 }

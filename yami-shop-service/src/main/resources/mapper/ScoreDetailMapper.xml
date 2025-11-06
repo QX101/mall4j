@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yami.shop.dao.ScoreDetailMapper">
+
+    <select id="getAvailableScoreSum" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(change_score), 0) AS available_score
+        FROM tz_score_detail
+        WHERE user_id = #{userId}
+        AND (valid_end_time IS NULL OR valid_end_time > NOW())
+        AND change_type IN (1)
+    </select>
+
+    <select id="getAvailableScoreSumByType" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(change_score), 0) AS available_score
+        FROM tz_score_detail
+        WHERE user_id = #{userId}
+        AND score_type_id = #{scoreTypeId}
+        AND (valid_end_time IS NULL OR valid_end_time > NOW())
+        AND change_type IN (1)
+    </select>
+
+    <select id="getExpiredScoreList" resultType="com.yami.shop.bean.model.ScoreDetail">
+        SELECT *
+        FROM tz_score_detail
+        WHERE user_id = #{userId}
+        AND valid_end_time IS NOT NULL
+        AND valid_end_time <= NOW()
+        AND change_type IN (1)
+    </select>
+
+    <select id="getDeductibleScoreList" resultType="com.yami.shop.bean.model.ScoreDetail">
+        SELECT *
+        FROM tz_score_detail
+        WHERE user_id = #{userId}
+        AND (valid_end_time IS NULL OR valid_end_time > NOW())
+        AND change_type IN (1)
+        ORDER BY valid_end_time ASC
+    </select>
+
+</mapper>
